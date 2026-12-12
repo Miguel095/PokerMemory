@@ -32,25 +32,27 @@ export default class poker extends Phaser.Scene {
 
                 const datosCarta = baraja.pop();
 
-                const cartaCara = this.createPokerCard(datosCarta.palo, datosCarta.valor, cardW, cardH);
-                cartaCara.setPosition(x, y);
+                const cartaSlot = this.add.container(x, y);
 
-                const reverso = this.add.container(x, y);
+                const cartaCara = this.createPokerCard(datosCarta.palo, datosCarta.valor, cardW, cardH);
+
+                const reverso = this.add.container(0,0);
                 const rect = this.add.rectangle(0, 0, cardW, cardH, 0x1a759f).setStrokeStyle(3, 0xffffff);
                 const hexText = this.add.text(0, 0, hexLabels[index], {
-                    fontSize: '34px',
-                    fontStyle: 'bold',
+                    font: 'bold 34px Arial',
                     color: '#ffffff',
-                    fontFamily: 'Arial'
                 }).setOrigin(0.5);
                 reverso.add([rect, hexText]);
                 reverso.setVisible(false);
-            
-                this.conjuntoGrid.add([cartaCara, reverso]);
+
+                cartaSlot.add([cartaCara, reverso]);
+                this.conjuntoGrid.add(cartaSlot);
                 this.cartasGrid.push({
                     datos: datosCarta,
+                    slot: cartaSlot,
                     cartaCara,
                     reverso,
+                    bocaArriba: true,
                     hex: hexLabels[index]
                 });
             }
@@ -66,26 +68,43 @@ export default class poker extends Phaser.Scene {
         this.conjuntoComun.setAlpha(0);
         this.cartasComunes = [];
 
-        const comunOffsetY = -((3 - 1) * (comunH + comunGap)) / 2;
+        const comunOffsetY = -1 * ((3 - 1) * (comunH + comunGap)) / 2;
 
         for (let i = 0; i < 3; i++) {
             const y = comunOffsetY + i * (comunH + comunGap);
             const datosComun = baraja.pop();
 
-            const cartaComun = this.createPokerCard(datosComun.palo, datosComun.valor, comunW, comunH);
-            cartaComun.setPosition(0, y);
+            const cartaCara = this.createPokerCard(datosComun.palo, datosComun.valor, comunW, comunH);
+            cartaCara.setVisible(false);
 
-            this.conjuntoComun.add(cartaComun);
+            const cartaSlot = this.add.container(0, y);
+
+            const reverso = this.add.container(0, 0);
+            const rect = this.add.rectangle(0, 0, comunW, comunH, 0x3b096b).setStrokeStyle(3, 0xffd700);
+            const label = this.add.text(0, 0, '?', {
+                font: 'bold 38px Arial',
+                color: '#ffd700'
+            }).setOrigin(0.5);
+            reverso.add([rect, label]);
+
+            cartaSlot.add([cartaCara, reverso]);
+            this.conjuntoComun.add(cartaSlot);
+
             this.cartasComunes.push({
                 datos: datosComun,
-                cartaObj: cartaComun
+                slot: cartaSlot,
+                cartaCara,
+                reverso,
+                bocaArriba: false
             });
         }
         
-        this.faseSeleccion = false;
-        this.input.on('pointerdown', () => this.cambiarFase());
-        this.input.keyboard.on('keydown-SPACE', () => this.cambiarFase());
-    }
+        this.faseActual = 0;
+        this.totalFases = 3;
+        this.input.on('pointerdown', () => this.Fase(this.faseActual + 1));
+        this.input.keyboard.on('keydown-SPACE', () => this.Fase(this.faseActual + 1));
+        this.input.keyboard.on('keydown-RIGHT', () => this.Fase(this.faseActual + 1));
+        this.input.keyboard.on('keydown-LEFT', () => this.Fase(this.faseActual - 1));}
     crearBarajaMezclada() {
         const palos = ['corazones', 'diamantes', 'picas', 'treboles'];
         const valores = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -104,35 +123,94 @@ export default class poker extends Phaser.Scene {
             item.reverso.setVisible(true);
         });
     }
-    cambiarFase() {
-        if (this.faseSeleccion) return;
-        this.faseSeleccion = true;
-
-        //Mover la 4x4 
+    voltearCarta(item, mostrarCara, delay = 0) {
+        if (item.bocaArriba === mostrarCara) return;
+        item.bocaArriba = mostrarCara;
+    
+        this.tweens.killTweensOf(item.slot);
+        //solo gira la  mitad
         this.tweens.add({
-            targets: this.conjuntoGrid,
-            x: 280,
-            duration: 500,
-            ease: 'Power2'
-        });
-
-        //Hacer aparecer las cartas comunitarias 
-        this.tweens.add({
-            targets: this.conjuntoComun,
-            alpha: 1,
-            duration: 500,
-            delay: 200,
-            ease: 'Power2'
+            targets: item.slot,
+            scaleX: 0,
+            duration: 150,
+            delay: delay,
+            ease: 'Quad.easeIn',
+            onComplete: () => {
+                //Justo en el medio cambiamos qué cara se ve
+                item.cartaCara.setVisible(mostrarCara);
+                item.reverso.setVisible(!mostrarCara);
+            
+                //Segunda mitad del giro: de 0 a 1
+                this.tweens.add({
+                    targets: item.slot,
+                    scaleX: 1,
+                    duration: 150,
+                    ease: 'Quad.easeOut'
+                });
+            }
         });
     }
-    
+    Fase(nuevaFase) {
+        if (nuevaFase < 0 || nuevaFase >= this.totalFases) return;
+        this.faseActual = nuevaFase;
+
+        const centerX = this.scale.width / 2;
+
+        switch (this.faseActual) {
+            case 0:
+                //Fase 0: Grid en el centro y boca arriba; comunes ocultas
+                this.tweens.killTweensOf([this.conjuntoGrid, this.conjuntoComun]);
+                this.tweens.add({
+                    targets: this.conjuntoGrid,
+                    x: centerX,
+                    duration: 500,
+                    ease: 'Power2'
+                });
+                this.tweens.add({
+                    targets: this.conjuntoComun,
+                    alpha: 0,
+                    duration: 300,
+                    ease: 'Power2'
+                });
+
+                this.cartasGrid.forEach((item, i) => this.voltearCarta(item, true, i * 15));
+                this.cartasComunes.forEach(item => this.voltearCarta(item, false));
+                break;
+
+            case 1:
+                //Grid boca abajo a la izquierda y comunes visibles pero de reverso
+                this.tweens.killTweensOf([this.conjuntoGrid, this.conjuntoComun]);
+                this.tweens.add({
+                    targets: this.conjuntoGrid,
+                    x: 280,
+                    duration: 500,
+                    ease: 'Power2',
+                    onComplete: () =>{this.cartasGrid.forEach((item, i) => this.voltearCarta(item, false, i * 15));}
+                });
+                this.tweens.add({
+                    targets: this.conjuntoComun,
+                    alpha: 1,
+                    duration: 500,
+                    delay: 150,
+                    ease: 'Power2',
+                    onComplete: () =>{this.cartasComunes.forEach((item, i) => this.voltearCarta(item, false, i * 50));}
+                });
+                break;
+
+            case 2:
+                //Se dan la vuelta las 3 comunes
+                this.cartasComunes.forEach((item, i) => this.voltearCarta(item, true, i * 100));
+                break;
+        }
+    }
+
     /**
      * Crea una carta de poker centrada en (0, 0)
      */
     createPokerCard(palo, numero, cardW, cardH) {
         const container = this.add.container(0, 0);
 
-        // Normalizar el As si llega como '1' o 1
+        //Forzar el As si llega como '1' o 1 que se me pone nervioso
         const valor = String(numero).toUpperCase() === '1' ? 'A' : String(numero).toUpperCase();
 
         //fondo
@@ -152,19 +230,15 @@ export default class poker extends Phaser.Scene {
 
         // Esquina NO
         const topText = this.add.text(-marginX, -marginY, valor, {
-            fontSize: `${cornerFontSize}px`,
-            fontStyle: 'bold',
-            color: colorCss,
-            fontFamily: 'Arial'
+            font: `bold ${cornerFontSize}px Arial`,
+            color: colorCss
         }).setOrigin(0.5);
         const topPip = this.drawSuitSymbol(palo, -marginX, -marginY + cornerFontSize * 0.95, miniPipSize, colorHex);
 
         // Esquina SE
         const botText = this.add.text(marginX, marginY, valor, {
-            fontSize: `${cornerFontSize}px`,
-            fontStyle: 'bold',
-            color: colorCss,
-            fontFamily: 'Arial'
+            font: `bold ${cornerFontSize}px Arial`,
+            color: colorCss
         }).setOrigin(0.5).setAngle(180);
         const botPip = this.drawSuitSymbol(palo, marginX, marginY - cornerFontSize * 0.95, miniPipSize, colorHex).setAngle(180);
 
