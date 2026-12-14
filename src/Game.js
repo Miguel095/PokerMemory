@@ -1,9 +1,12 @@
-import poker from './scenes/poker.js';
+import InicioScene from './InicioScenePoker.js';
+import poker from './poker.js';
+import MaestroScene from './MaestroScene.js';
+import seleccionJuego from './seleccionJuego.js';
+import InicioScenePoker from './InicioScenePoker.js';
 
 let config = {
     parent: 'Juego',
     type: Phaser.AUTO,
-
     width: 900,
     height: 700,
     scale: {
@@ -11,15 +14,7 @@ let config = {
     },
     pixelArt: false,
     backgroundColor: '#240243',
-    scene: [poker],
-
-    physics: {
-        default: 'arcade', // elegir motor
-        arcade: { // propiedades del motor
-            gravity: { y: 300 },
-            debug: false // true para ver info
-        }
-    },
+    scene: [seleccionJuego, InicioScenePoker, poker, MaestroScene]
 };
 
 new Phaser.Game(config);
