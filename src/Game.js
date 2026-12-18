@@ -1,8 +1,12 @@
-import InicioScene from './InicioScenePoker.js';
-import poker from './poker.js';
-import MaestroScene from './MaestroScene.js';
 import seleccionJuego from './seleccionJuego.js';
 import InicioScenePoker from './InicioScenePoker.js';
+import poker from './poker.js';
+import MaestroPoker from './MaestroPoker.js';
+import InicioSceneHalloween from './InicioSceneHalloween.js';
+import Halloween from './Halloween.js';
+import MaestroHalloween from './MaestroHalloween.js';
+import ReglasHalloween from './ReglasHalloween.js';
+import ReglasPoker from './ReglasPoker.js';
 
 let config = {
     parent: 'Juego',
@@ -14,7 +18,17 @@ let config = {
     },
     pixelArt: false,
     backgroundColor: '#240243',
-    scene: [seleccionJuego, InicioScenePoker, poker, MaestroScene]
+    scene: [
+        seleccionJuego,
+        InicioScenePoker,
+        poker,
+        MaestroPoker,
+        InicioSceneHalloween,
+        Halloween,
+        MaestroHalloween,
+        ReglasHalloween,
+        ReglasPoker
+    ]
 };
 
 new Phaser.Game(config);

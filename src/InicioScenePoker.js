@@ -36,7 +36,11 @@ export default class InicioScenePoker extends Phaser.Scene {
         // BOTÓN MAESTRO
         this.crearBoton(centerX, centerY + 115, 340, 75, 0x3b096b, 'MODO MAESTRO', () => {
             client.registrarRol('maestro');
-            this.scene.start('maestro');
+            this.scene.start('MaestroPoker');
+        });
+        // BOTÓN REGLAS
+        this.crearBoton(centerX, centerY + 220, 340, 68, 0x2a9d8f, 'REGLAS', () => {
+            this.scene.start('ReglasPoker');
         });
     }
 

@@ -5,6 +5,11 @@ export default class poker extends Phaser.Scene {
     constructor() {
         super({ key: 'poker' });
     }
+    preload() {
+        for (let i = 1; i <= 14; i++) {
+            this.load.image(`perfil${i}`, `./assets/jugadores/perfil${i}.png`);
+        }
+    }
 
     create() {
         const centerX = this.scale.width / 2;       // 450

@@ -3,7 +3,7 @@ import PokerEvaluator from './utils/PokerEvaluator.js';
 export default class MaestroScene extends Phaser.Scene {
 
     constructor() {
-        super({ key: 'maestro' });
+        super({ key: 'MaestroPoker' });
     }
 
     create() {
