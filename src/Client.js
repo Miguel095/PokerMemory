@@ -22,6 +22,15 @@ export default class Client {
                 this.onHalloweenCallback(estado);
             }
         });
+        //Mancala
+        this.estadoMancala = null;
+        this.onMancalaCallback = null;
+        this.socket.on('estado_mancala', (estado) => {
+            this.estadoMancala = estado;
+            if (this.onMancalaCallback) {
+                this.onMancalaCallback(estado);
+            }
+        });
     }
 
     /**
@@ -43,9 +52,7 @@ export default class Client {
      */
     suscribirEstado(callback) {
         this.onEstadoCallback = callback;
-        if (this.estadoActual) {
-            callback(this.estadoActual);
-        }
+        if (this.estadoActual) callback(this.estadoActual);
     }
     enviarHalloween(nuevoEstado) {
     this.socket.emit('actualizar_halloween', nuevoEstado);
@@ -53,8 +60,14 @@ export default class Client {
     
     suscribirHalloween(callback) {
         this.onHalloweenCallback = callback;
-        if (this.estadoHalloween) {
-            callback(this.estadoHalloween);
-        }
+        if (this.estadoHalloween) callback(this.estadoHalloween);
+    }
+    enviarMancala(nuevoEstado) {
+    this.socket.emit('actualizar_mancala', nuevoEstado);
+    }
+
+    suscribirMancala(callback) {
+        this.onMancalaCallback = callback;
+        if (this.estadoMancala) callback(this.estadoMancala);
     }
 }

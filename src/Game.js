@@ -7,6 +7,10 @@ import Halloween from './Halloween.js';
 import MaestroHalloween from './MaestroHalloween.js';
 import ReglasHalloween from './ReglasHalloween.js';
 import ReglasPoker from './ReglasPoker.js';
+import Mancala from './Mancala.js';
+import MaestroMancala from './MaestroMancala.js';
+import InicioSceneMancala from './InicioSceneMancala.js';
+import ReglasMancala from './ReglasMancala.js';
 
 let config = {
     parent: 'Juego',
@@ -14,7 +18,8 @@ let config = {
     width: 900,
     height: 700,
     scale: {
-        autoCenter: Phaser.Scale.CENTER_HORIZONTALLY
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH
     },
     pixelArt: false,
     backgroundColor: '#240243',
@@ -27,8 +32,21 @@ let config = {
         Halloween,
         MaestroHalloween,
         ReglasHalloween,
-        ReglasPoker
+        ReglasPoker,
+        Mancala,
+        MaestroMancala,
+        InicioSceneMancala,
+        ReglasMancala
     ]
 };
+const game = new Phaser.Game(config);
 
-new Phaser.Game(config);
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'q' || e.key === 'Q') {
+        if (game.scale.isFullscreen) {
+            game.scale.stopFullscreen();
+        } else {
+            game.scale.startFullscreen();
+        }
+    }
+});

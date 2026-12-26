@@ -17,7 +17,7 @@ export const MONSTRUOS_HALLOWEEN = [
 export const ARMAS_HALLOWEEN = {
     daga: { nombre: 'Daga (infinita)', dano: 3, objetivos: 1 }, 
     granada: { nombre: 'Granada', dano: 6, objetivos: 1 },
-    espada_doble: { nombre: 'Espada doble', dano: 4, objetivos: 1 }, 
+    espada_doble: { nombre: 'Espada doble', dano: 4, objetivos: 1 },     
     veneno: { nombre: 'Veneno', dano: 1, objetivos: 1 }, 
     hielo: { nombre: 'Hielo', dano: 3, objetivos: 1 }, 
     dinamita: { nombre: 'Dinamita', dano: 10, objetivos: 1 } 

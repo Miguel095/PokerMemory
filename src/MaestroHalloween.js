@@ -32,7 +32,7 @@ export default class MaestroHalloween extends Phaser.Scene {
     }
 
     crearJugadoresIniciales() {
-        return Array.from({ length: 14 }, (_, i) => ({
+        return Array.from({ length: 12 }, (_, i) => ({
             id: i + 1,
             nombre: `Jug${i + 1}`,
             imagen: `perfil${i + 1}`,

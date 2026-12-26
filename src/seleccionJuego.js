@@ -34,8 +34,17 @@ export default class seleccionJuego extends Phaser.Scene {
             this.scene.start('InicioSceneHalloween');
         });
         this.containerHalloween.add(botonHalloween)
+        this.containerHalloween.setAlpha(0).setVisible(false);
         this.containers.push(this.containerHalloween)
         
+        // BOTÓN MANCALA
+        this.containerMancala = this.add.container(0, 0);
+        const botonMancala = this.crearBoton(this.centerX, this.centerY + 10, 340, 75, 0x2a9d8f, 'MANCALA', () => {
+            this.scene.start('InicioSceneMancala');
+        });
+        this.containerMancala.add(botonMancala);
+        this.containerMancala.setAlpha(0).setVisible(false);
+        this.containers.push(this.containerMancala);
         // CONTROLES
         this.input.keyboard.on('keydown-RIGHT', () => this.pass(1))
         this.input.keyboard.on('keydown-LEFT', () => this.pass(-1))
@@ -62,24 +71,33 @@ export default class seleccionJuego extends Phaser.Scene {
         return container;
     }
     pass(dir){
-        let ant = this.containers[(this.juegoActual + this.containers.length) % this.containers.length]
-        let nue = this.containers[(this.juegoActual + dir + this.containers.length) % this.containers.length]
-        nue.x = 0
+        const total = this.containers.length;
+        const ant = this.containers[this.juegoActual];
+        const nextIdx = (this.juegoActual + dir + total) % total;
+        const nue = this.containers[nextIdx];
+
+        this.tweens.killTweensOf([ant, nue]);
+
         this.tweens.add({
             targets: ant,
-            x: 200*dir,
+            x: 200 * dir,
             alpha: 0,
             duration: 200,
-            loop: false
-        })
-        nue.x = -200*dir;
+            onComplete: () => {
+                ant.setVisible(false);
+                ant.x = 0;
+            }
+        });
+
+        nue.x = -200 * dir;
+        nue.setAlpha(0).setVisible(true);
         this.tweens.add({
             targets: nue,
             x: 0,
             alpha: 1,
-            duration: 200,
-            loop: false
-        })
-        this.juegoActual = (this.juegoActual + this.containers.length + dir) % this.containers.length
+            duration: 200
+        });
+
+        this.juegoActual = nextIdx;
     }
 }
